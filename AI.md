@@ -13,7 +13,7 @@ Every coding agent working here (Claude Code, Codex, opencode or any other) foll
 
 ## Settings
 
-- Tracker: GitHub issues in withgiolt/issues (the home for public Giolt issues), titled `afterglow: …`
+- Tracker: GitHub issues in m4rocks/afterglow
 - Tests: when a cheap test seam exists
 - Commits: only when the maintainer says, after they confirm review (see Review)
 - Pushes and pull requests: only when the maintainer says, after they confirm review (see Review)

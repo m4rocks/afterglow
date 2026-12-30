@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# package.sh [BIN_DIR]: fills gleam/priv for the Hex package, the files the giolt CLI
-# builds with: afterglow_runtime.wasm, index.mjs and host.mjs (the glue that runs the app) and
+# package.sh [BIN_DIR]: fills gleam/priv for the Hex package: afterglow_runtime.wasm,
+# index.mjs and host.mjs (the glue that runs the app) and
 # bin/afterglow-<platform>[.exe], one compiler per platform, named after Node's
 # process.platform and process.arch.
 # BIN_DIR holds those compilers (the release workflow downloads them there). Without
-# it, only this machine's compiler is built, which is enough to test the CLI locally.
+# it, only this machine's compiler is built, which is enough to test locally.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 priv=gleam/priv

@@ -41,7 +41,7 @@ jobs:
           node-version: "24"
       - uses: oven-sh/setup-bun@v2
       - uses: extractions/setup-just@v4
-      # tools/env.sh finds Binaryen under ~/.local/opt. Keep it on the version the giolt CLI
+      # tools/env.sh finds Binaryen under ~/.local/opt. Keep it pinned to the release version.
       # installs for users (binaryen_version in its afterglow.gleam).
       - name: Install Binaryen
         run: |

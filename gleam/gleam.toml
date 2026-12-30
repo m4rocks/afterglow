@@ -3,7 +3,15 @@ version = "0.2.0"
 internal_modules = ["afterglow/internal", "afterglow/internal/*"]
 description = "Run Gleam apps compiled ahead of time to WebAssembly"
 licences = ["GPL-3.0-or-later"]
-repository = { type = "github", user = "withgiolt", repo = "afterglow", path = "gleam" }
+repository = { type = "github", user = "m4rocks", repo = "afterglow", path = "gleam" }
+links = [{ title = "Issues", href = "https://github.com/m4rocks/afterglow/issues" }]
+
+[documentation]
+pages = [
+  { title = "How to use", path = "how-to-use.html", source = "docs/how-to-use.md" },
+  { title = "About afterglow", path = "about.html", source = "docs/about.md" },
+  { title = "Benchmarks", path = "benchmarks.html", source = "docs/benchmarks.md" },
+]
 
 [dependencies]
 gleam_stdlib = ">= 1.0.0 and < 2.0.0"
