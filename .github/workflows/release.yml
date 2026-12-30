@@ -1,6 +1,6 @@
 name: Release
 
-# Builds the compiler for every platform the giolt CLI runs on, packs it with the
+# Builds the compiler for every supported platform, packs it with the
 # runtime into the Hex package (tools/package.sh) and, for a v* tag, publishes it.
 # Pull requests run everything but the publish, so the cross builds stay checked.
 

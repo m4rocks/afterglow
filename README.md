@@ -4,13 +4,13 @@ afterglow runs Gleam web apps on Cloudflare Workers. It compiles an app's BEAM
 bytecode to WebAssembly ahead of time and links it with a small runtime written
 in Rust.
 
-**Status: experimental research preview.** Apps built with afterglow can be
-deployed on [Giolt](https://giolt.com), but afterglow is not for production use,
-and breaking changes will come without notice. It runs a subset of OTP with
-different process semantics from the BEAM, listed under
+**Status: experimental research preview.** Apps built with afterglow deploy to
+Cloudflare Workers, but afterglow is not for production use, and breaking
+changes will come without notice. It runs a subset of OTP with different process
+semantics from the BEAM, listed under
 [Differences from Erlang](#differences-from-erlang). The Durable Object mode
-described under [Design](#design) isn't part of the Hex package and can't be
-deployed on Giolt.
+described under [Design](#design) isn't part of the Hex package and isn't
+included in the Worker setup below.
 
 afterglow supports Erlang/OTP 28 and 29. The tests also run on OTP master, where a
 failure doesn't fail the run, so changes to the bytecode erlc emits show up before
@@ -18,23 +18,8 @@ they reach a release.
 
 ## Using it
 
-### Through the giolt CLI
-
-The [giolt CLI](https://github.com/withgiolt/cli) builds projects with
-`target = "erlang"` with afterglow, runs them locally and deploys them to Giolt:
-
-```sh
-gleam run -m giolt build
-```
-
-[How to use afterglow](https://docs.giolt.com/afterglow/how-to-use) walks through
-an app, and [About afterglow](https://docs.giolt.com/afterglow/about) lists what
-doesn't work yet.
-
-### Manually, without Giolt
-
-The same build works by hand. It needs Gleam, Erlang/OTP 28 or 29, rebar3,
-Node.js 22 or newer, and the `wasm-merge` and `wasm-opt` tools from
+Building a Worker needs Gleam, Erlang/OTP 28 or 29, rebar3, Node.js 22 or newer,
+and the `wasm-merge` and `wasm-opt` tools from
 [Binaryen](https://github.com/WebAssembly/binaryen). The commands below run
 Binaryen 132 from npm. The Hex package ships a prebuilt compiler for Linux and
 macOS (x64 and arm64) and Windows (x64), so Rust isn't needed.
@@ -126,9 +111,12 @@ const response = await app.handle(new Request("http://localhost/"), {});
 console.log(response.status, await response.text());
 ```
 
-From a clone of this repository, `tools/build-project.sh ../my_app my_app dist`
-does steps 3 and 4 with a compiler and runtime built from source, which needs
-Rust with the `wasm32-unknown-unknown` target and Binaryen on `PATH`.
+From a clone of [afterglow](https://github.com/m4rocks/afterglow),
+`tools/build-project.sh ../my_app my_app dist` does steps 3 and 4 with a compiler
+and runtime built from source, which needs Rust with the `wasm32-unknown-unknown`
+target and Binaryen on `PATH`.
+
+Full documentation is on [HexDocs](https://hexdocs.pm/afterglow).
 
 ## Design
 
@@ -186,7 +174,7 @@ on the single thread a Worker has:
 
 ### Worker mode
 
-This is the mode Giolt deploys. One Wasm instance serves many requests in turn.
+One Wasm instance serves many requests in turn.
 Each request starts a main process that runs the handler, and when the handler
 returns, the request ends. Processes it spawned end with it, and the next
 request starts from an empty heap. Nothing a request leaves in memory reaches
@@ -207,7 +195,7 @@ isolated.
 Only this repository can build the mode. `tools/do/test.sh` builds the Erlang
 test nodes in `tests/erl/p3` to `p5` (ping-pong, timers, chat) and runs them on
 workerd, and `tools/do/deployed.sh` checks them on a Cloudflare account.
-The Hex package doesn't include it, and Giolt and the giolt CLI can't deploy it.
+The Hex package doesn't include Durable Object mode.
 
 ### Memory and garbage collection
 
@@ -241,8 +229,7 @@ What doesn't:
   describes.
 - **No process isolation.** Processes share one heap and one instance.
 - **Process lifetime depends on the mode.** In Worker mode, processes end with
-  the request. Only the Durable Object mode keeps them, and Giolt can't deploy
-  it.
+  the request. Only the Durable Object mode keeps them.
 - **A subset of OTP.** Functions afterglow doesn't provide raise `undef`, and the
   request gets a 500 whose body names the function. The build lists them.
 - **No ETS and no `re`**, so `gleam_regexp` and libraries that use ETS tables
@@ -300,7 +287,7 @@ must be on `main`, or the publish fails.
 
 ## AI use
 
-AI may write code in every Giolt repository, and this one is heavily AI-assisted: agents critique its structure, proofread, and write the tedious parts, such as the BEAM file parser.
+This repository is heavily AI-assisted: agents critique its structure, proofread, and write the tedious parts, such as the BEAM file parser.
 
 How AI use is managed here:
 
@@ -308,11 +295,11 @@ How AI use is managed here:
 - Before each commit and merge, an agent waits for the maintainer to confirm they reviewed the change, and the commit records it in a `Reviewed-by:` trailer. GitHub doesn't check this. It is a rule the agents follow.
 - A change to core code, where a quiet mistake could leak a token, lose data, ship a broken deploy or break every build, gets a code review pass first, and the agent names each core file it touched.
 
-The agents' rules are in [AI.md](AI.md). The [AI use policy](https://giolt.com/ai) covers every Giolt repository.
+The agents' rules are in [AI.md](AI.md).
 
 ## Issues
 
-Report bugs and requests at [withgiolt/issues](https://github.com/withgiolt/issues/issues).
+Report bugs and requests at [m4rocks/afterglow](https://github.com/m4rocks/afterglow/issues).
 
 ## License
 
